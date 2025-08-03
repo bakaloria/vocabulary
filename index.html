@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار المفردات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #c0392b;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 550px;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        h1, h2 {
+            color: var(--primary-color);
+        }
+
+        #start-screen input, #fill-in-blank-input {
+            width: calc(100% - 24px);
+            padding: 12px;
+            margin-top: 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            text-align: center;
+        }
+        
+        #fill-in-blank-input {
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.2s;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background-color: #1a252f;
+            transform: translateY(-2px);
+        }
+        
+        .btn.check-btn {
+            background-color: var(--secondary-color);
+        }
+        .btn.check-btn:hover {
+            background-color: #2980b9;
+        }
+
+        #quiz-screen, #end-screen {
+            display: none;
+        }
+
+        #progress-bar-container {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        #progress-bar {
+            height: 10px;
+            width: 0%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        #question-word {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 20px 0;
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            color: var(--secondary-color);
+            border: 2px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            min-height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #eaf5fb;
+        }
+        
+        .option-btn.correct, .correct-input {
+            background-color: var(--success-color) !important;
+            border-color: #229948 !important;
+            color: white !important;
+        }
+
+        .option-btn.wrong, .wrong-input {
+            background-color: var(--danger-color) !important;
+            border-color: #a52d22 !important;
+            color: white !important;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            height: 30px;
+        }
+
+        #score-container {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- شاشة البداية -->
+        <div id="start-screen">
+            <h1>اختبار المفردات</h1>
+            <p>أدخل اسمك لبدء اختبار من 10 أسئلة.</p>
+            <input type="text" id="username" placeholder="اكتب اسمك هنا...">
+            <button class="btn" id="start-btn">ابدأ الاختبار</button>
+        </div>
+
+        <!-- شاشة الاختبار -->
+        <div id="quiz-screen">
+            <div id="progress-bar-container">
+                <div id="progress-bar"></div>
+            </div>
+            <div id="score-container">النتيجة: <span id="score">0</span> / 10</div>
+            <h2 id="question-title"></h2>
+            <div id="question-word"></div>
+            
+            <div id="multiple-choice-area">
+                <div id="options-container"></div>
+            </div>
+
+            <div id="fill-in-blank-area">
+                <input type="text" id="fill-in-blank-input" placeholder="اكتب إجابتك هنا...">
+                <button class="btn check-btn" id="check-btn">تحقق</button>
+            </div>
+
+            <div id="feedback"></div>
+            <button class="btn" id="next-btn" style="display: none;">السؤال التالي</button>
+        </div>
+
+        <!-- شاشة النهاية -->
+        <div id="end-screen">
+            <h1>انتهى الاختبار!</h1>
+            <h2 id="end-message"></h2>
+            <p>نتيجتك النهائية هي:</p>
+            <h2 id="final-score"></h2>
+            <button class="btn" id="restart-btn">إعادة الاختبار</button>
+        </div>
+    </div>
+
+    <script>
+        // قائمة الكلمات المحددة من الصورة
+        const vocabulary = [
+            { en: "enforce", ar: "يطبق" },
+            { en: "Govern", ar: "يحكم" },
+            { en: "guilty", ar: "مذنب" },
+            { en: "innocent", ar: "بريء" },
+            { en: "legal", ar: "قانوني" },
+            { en: "property", ar: "ملكية | عقار" },
+            { en: "Prove", ar: "يثبت" },
+            { en: "control", ar: "يسيطر" },
+            { en: "Crime", ar: "جريمة" },
+            { en: "criminal", ar: "مجرم" },
+            { en: "society", ar: "مجتمع | جمعية" },
+            { en: "ruler", ar: "حاكم | مسطرة" },
+            { en: "Court", ar: "محكمة" },
+            { en: "fine", ar: "جيد | غرامة" },
+            { en: "typing", ar: "كتابة" }
+        ];
+
+        const TOTAL_QUESTIONS = 10;
+        let currentQuestionIndex, score, questions, playerName;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const checkBtn = document.getElementById('check-btn');
+        const questionTitle = document.getElementById('question-title');
+        const questionWordEl = document.getElementById('question-word');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const scoreEl = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const multipleChoiceArea = document.getElementById('multiple-choice-area');
+        const fillInBlankArea = document.getElementById('fill-in-blank-area');
+        const fillInBlankInput = document.getElementById('fill-in-blank-input');
+
+        function startGame() {
+            playerName = document.getElementById('username').value;
+            if (playerName.trim() === "") { alert("الرجاء إدخال اسمك!"); return; }
+
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            endScreen.style.display = 'none';
+
+            const shuffledVocab = [...vocabulary].sort(() => Math.random() - 0.5);
+            questions = shuffledVocab.slice(0, TOTAL_QUESTIONS);
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreEl.textContent = score;
+            
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            resetState();
+            updateProgress();
+
+            const currentQuestion = questions[currentQuestionIndex];
+            currentQuestion.type = Math.random() < 0.5 ? 'mc' : 'fill';
+            currentQuestion.direction = Math.random() < 0.5 ? 'en-ar' : 'ar-en';
+
+            let question, answer;
+            if (currentQuestion.direction === 'en-ar') {
+                question = currentQuestion.en;
+                answer = currentQuestion.ar;
+                questionTitle.textContent = "ما معنى الكلمة الإنجليزية التالية؟";
+            } else {
+                question = currentQuestion.ar;
+                answer = currentQuestion.en;
+                questionTitle.textContent = "ما هي الكلمة الإنجليزية التي تعني؟";
+            }
+            questionWordEl.textContent = question;
+
+            if (currentQuestion.type === 'mc') {
+                multipleChoiceArea.style.display = 'block';
+                fillInBlankArea.style.display = 'none';
+                setupMultipleChoice(answer, currentQuestion.direction);
+            } else {
+                multipleChoiceArea.style.display = 'none';
+                fillInBlankArea.style.display = 'block';
+            }
+        }
+
+        function setupMultipleChoice(correctAnswer, direction) {
+            const options = [correctAnswer];
+            const sourceLang = direction === 'en-ar' ? 'ar' : 'en';
+            while (options.length < 4) {
+                const randomWord = vocabulary[Math.floor(Math.random() * vocabulary.length)][sourceLang];
+                if (!options.includes(randomWord)) {
+                    options.push(randomWord);
+                }
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectAnswer(button, option, correctAnswer));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(button, selectedAnswer, correctAnswer) {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            const isCorrect = normalizeAnswer(selectedAnswer).split('|').some(part => normalizeAnswer(correctAnswer).split('|').includes(part));
+            handleResult(isCorrect, correctAnswer, button);
+        }
+
+        function checkFillInBlank() {
+            const userAnswer = fillInBlankInput.value;
+            if (userAnswer.trim() === "") { alert("الرجاء كتابة إجابة!"); return; }
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.direction === 'en-ar' ? currentQuestion.ar : currentQuestion.en;
+            
+            fillInBlankInput.disabled = true;
+            const isCorrect = normalizeAnswer(correctAnswer).split('|').includes(normalizeAnswer(userAnswer));
+            handleResult(isCorrect, correctAnswer);
+        }
+
+        function handleResult(isCorrect, correctAnswer, button = null) {
+            if (isCorrect) {
+                feedbackEl.textContent = 'إجابة صحيحة!';
+                feedbackEl.style.color = 'var(--success-color)';
+                score++;
+                scoreEl.textContent = score;
+                if (questions[currentQuestionIndex].type === 'fill') {
+                    fillInBlankInput.classList.add('correct-input');
+                } else {
+                    button.classList.add('correct');
+                }
+            } else {
+                feedbackEl.textContent = `إجابة خاطئة! الصحيح هو: ${correctAnswer}`;
+                feedbackEl.style.color = 'var(--danger-color)';
+                if (questions[currentQuestionIndex].type === 'fill') {
+                    fillInBlankInput.classList.add('wrong-input');
+                } else {
+                    if(button) button.classList.add('wrong');
+                    const correctBtn = Array.from(document.querySelectorAll('.option-btn')).find(btn => normalizeAnswer(btn.textContent) === normalizeAnswer(correctAnswer));
+                    if(correctBtn) correctBtn.classList.add('correct');
+                }
+            }
+            nextBtn.style.display = 'inline-block';
+        }
+        
+        function normalizeAnswer(str) {
+            return str.toLowerCase().trim();
+        }
+
+        function resetState() {
+            feedbackEl.textContent = '';
+            nextBtn.style.display = 'none';
+            optionsContainer.innerHTML = '';
+            fillInBlankInput.value = '';
+            fillInBlankInput.disabled = false;
+            fillInBlankInput.className = '';
+        }
+
+        function updateProgress() {
+            const progressPercent = ((currentQuestionIndex + 1) / TOTAL_QUESTIONS) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < TOTAL_QUESTIONS) {
+                displayQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            quizScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+            
+            const percentage = Math.round((score / TOTAL_QUESTIONS) * 100);
+            let message = "";
+            if (percentage === 100) message = `ممتاز يا ${playerName}! نتيجة كاملة!`;
+            else if (percentage >= 80) message = `عمل رائع يا ${playerName}!`;
+            else if (percentage >= 50) message = `جيد جداً يا ${playerName}, استمر في المراجعة!`;
+            else message = `لا بأس يا ${playerName}, حاول مرة أخرى!`;
+
+            document.getElementById('end-message').textContent = message;
+            document.getElementById('final-score').textContent = `${score} من ${TOTAL_QUESTIONS} (${percentage}%)`;
+        }
+
+        startBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', nextQuestion);
+        checkBtn.addEventListener('click', checkFillInBlank);
+        fillInBlankInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkBtn.click();
+            }
+        });
+        restartBtn.addEventListener('click', () => {
+            endScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        });
+    </script>
+
+</body>
+</html>
